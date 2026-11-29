@@ -79,7 +79,7 @@ jobs:
           git config user.email "ci-bot@users.noreply.github.com"
           BRANCH="bump-demo-app-${SHA::7}"
           git checkout -b "$BRANCH"
-          sed -i -E "s#(image: ${IMAGE}@)sha256:[0-9a-f]{64}#\1${DIGEST}#" apps/demo-app/demo-app.yaml
+          sed -i -E "s#digest: sha256:[0-9a-f]{64}#digest: ${DIGEST}#" apps/demo-app/overlays/dev/kustomization.yaml
           git commit -am "demo-app: deploy ${SHA::7}"
           git push origin "$BRANCH"
           gh pr create --repo Med23B/Cloud-Operations-Platform --base main --head "$BRANCH" \
