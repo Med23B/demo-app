@@ -1,4 +1,29 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"]
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "platformAutomerge": false,
+  "packageRules": [
+    {
+      "description": "npm patch and minor updates merge by themselves once the tests pass and the release is 3 days old",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true,
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "GitHub Actions never auto-merge: workflows can sign images and write packages",
+      "matchManagers": ["github-actions"],
+      "automerge": false
+    },
+    {
+      "description": "The Docker base image never auto-merges: pull requests run the tests, not a Docker build",
+      "matchManagers": ["dockerfile"],
+      "automerge": false
+    },
+    {
+      "description": "Major versions always need a human",
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    }
+  ]
 }
