@@ -28,9 +28,9 @@ async function initDb() {
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS items (
-        id serial PRIMARY KEY,
-        name text NOT NULL
-      )
+       id serial PRIMARY KEY,
+       display_name text
+    );
     `);
   } catch (err) {
     console.error('initDb failed:', err.message);
@@ -51,7 +51,7 @@ app.get('/', (req, res) => {
 app.get('/items', async (req, res) => {
   try {
     if (pool) {
-      const r = await pool.query('SELECT id, name FROM items ORDER BY id');
+      const r = await pool.query('SELECT id, display_name AS name FROM items ORDER BY id');
       requests.inc({ status: '200' });
       return res.json(r.rows);
     }
@@ -70,9 +70,9 @@ app.post('/items', async (req, res) => {
     return res.status(400).json({ error: 'name is required' });
   }
   try {
-    if (pool) {
+        if (pool) {
       const r = await pool.query(
-        'INSERT INTO items (name) VALUES ($1) RETURNING id, name',
+        'INSERT INTO items (display_name) VALUES ($1) RETURNING id, display_name AS name',
         [name]
       );
       requests.inc({ status: '200' });
