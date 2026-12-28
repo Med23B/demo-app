@@ -7,7 +7,9 @@ app.use(express.json());
 
 const VERSION = process.env.APP_VERSION || 'dev';
 const ERROR_RATE = parseFloat(process.env.ERROR_RATE || '0');
+const LEAK_BYTES_PER_REQUEST = parseInt(process.env.LEAK_BYTES_PER_REQUEST || '0', 10);
 const DATABASE_URL = process.env.DATABASE_URL;
+const leakedChunks = [];
 
 client.collectDefaultMetrics();
 const requests = new client.Counter({
@@ -40,6 +42,9 @@ async function initDb() {
 app.get('/healthz', (req, res) => res.send('ok'));
 
 app.get('/', (req, res) => {
+  if (LEAK_BYTES_PER_REQUEST > 0) {
+    leakedChunks.push(Buffer.alloc(LEAK_BYTES_PER_REQUEST, 1));
+  }
   if (Math.random() < ERROR_RATE) {
     requests.inc({ status: '500' });
     return res.status(500).json({ version: VERSION, error: 'injected' });
