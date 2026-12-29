@@ -49,6 +49,17 @@ jobs:
           tags: ${{ env.IMAGE }}:sha-${{ github.sha }}
       - run: echo "${{ env.IMAGE }}@${{ steps.build.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"
 
+      # --- Trivy: install + scan BEFORE signing (fail early if a fixable critical exists) ---
+      - name: Install Trivy
+        uses: aquasecurity/setup-trivy@v0.2.3
+        with:
+          version: v0.56.2
+
+      - name: Scan for fixable critical vulnerabilities
+        run: |
+          trivy image --exit-code 1 --severity CRITICAL --ignore-unfixed \
+            "${IMAGE}@${{ steps.build.outputs.digest }}"
+
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Sign image (keyless)
         env:
@@ -58,6 +69,20 @@ jobs:
         with:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+      # --- SBOM: generate + attest (signed OCI referrer, same identity as the build signature) ---
+      - name: Generate SBOM (SPDX JSON)
+        run: |
+          trivy image --format spdx-json --output sbom.spdx.json \
+            "${IMAGE}@${{ steps.build.outputs.digest }}"
+
+      - name: Attest SBOM
+        uses: actions/attest-sbom@v3
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          sbom-path: sbom.spdx.json
           push-to-registry: true
 
   promote:
