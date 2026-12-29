@@ -54,7 +54,7 @@ jobs:
       # Trivy supply-chain incident; v0.2.6 is the documented safe recreated release.
       # Trivy binary v0.69.3 is the documented safe version (v0.56.2 is too old, likely garbage-collected).
       - name: Install Trivy
-        uses: aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514 # v0.2.6
+        uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
         with:
           version: v0.69.3
 
